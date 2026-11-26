@@ -24,6 +24,5 @@ export const socials = [
 		icon: "linkedin",
 		href: "https://www.linkedin.com/in/julienhoury/",
 	},
-	{ name: "X", icon: "x", href: "https://x.com/y0sh1mitsu" },
 	{ name: "RSS", icon: "rss", href: "/rss.xml" },
 ] as const;
