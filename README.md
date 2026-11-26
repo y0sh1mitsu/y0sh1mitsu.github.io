@@ -37,3 +37,7 @@ Callouts are written `:::note` … `:::` (also `tip`, `important`, `warning`, `c
 Site name, intro text, navigation and social links live in `src/config.ts`;
 colors and typography in `src/styles/global.css`; the About page in
 `src/content/spec/about.md`.
+
+Code blocks are syntax-highlighted when a language is given after the opening fence
+(for example `powershell`, `vb`, `bash`, `json`, `yaml`). Blocks without a language,
+such as debugger output, are shown as plain text.

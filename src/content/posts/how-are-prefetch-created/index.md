@@ -1,7 +1,7 @@
 ---
 title: How are Prefetch created?
 published: 2025-12-17
-description: 'A little research about the Windows Prefetcher mecanism'
+description: 'A little research about the Windows Prefetcher mechanism'
 image: './Toji_Fushiguro_EP25.webp'
 tags: [Windows]
 category: 'Internals'
@@ -29,17 +29,17 @@ These files contain the ordered list of pages that will be requested. Thanks to 
 
 This flowchart illustrates the iterative process of managing and prefetching memory pages: when the system detects a Scenario, it checks for the existence of a pre-existing Scenario file to either analyze and create a new file (the bottom path) or open the existing file and load the corresponding pages into RAM (the right path) to prevent hard page faults:
 
-![](./prefetch_scheme.jpg)
+![Flowchart from the patent: detect application startup; if a scenario file exists, prefetch its pages; run the application and start the end-scenario timer; log each page fault into memory and reset the timer; when the end-scenario interrupt arrives, end the scenario, post-process the scenario file and log, and write out a new scenario file](./prefetch_scheme.jpg)
 
 <p style="text-align:center;">Flowchart of the Memory Page Prefetching Method upon Detection of a Page Fault Scenario (U.S. Patent 6,633,968 B2)</p>
 
-# The Evolution of the prefetching mecanism in Windows
+# The Evolution of the prefetching mechanism in Windows <a id="the-evolution-of-the-prefetching-mecanism-in-windows"></a>
 
 The Prefetching mechanism has evolved significantly since its introduction in **Windows XP**. The initial Prefetch feature focused on monitoring and logging hard page faults during system boot and application launch in order to create scenario files and improve startup performance.
 
 This technology was renamed to **SuperFetch** with **Windows Vista**. SuperFetch did not replace the original Prefetcher service. Instead, it expanded it by adopting a more strategic and adaptive approach. Building on the existing mechanism, SuperFetch analyzes long-term usage patterns and proactively loads frequently used applications and data into RAM to improve responsiveness.
 
-In newer versions of **Windows 10 and in Windows 11**, the SuperFetch service was  renamed **SysMain**. The core functionality remains essentially the same, focusing on dynamic prefetching and intelligent memory management. Microsoft has not provided an official explanation for the name change, so it is reasonable to assume that it was done to align the service with the modern Windows system architecture.
+In newer versions of **Windows 10 and in Windows 11**, the SuperFetch service was renamed **SysMain**. The core functionality remains essentially the same, focusing on dynamic prefetching and intelligent memory management. Microsoft has not provided an official explanation for the name change, so it is reasonable to assume that it was done to align the service with the modern Windows system architecture.
 
 # How a Prefetch is Born
 
@@ -50,7 +50,7 @@ To understand the lifecycle of a Prefetch file, we must look beyond the disk. Wi
 Windows Internals explains that the ```svchost.exe``` instance responsible for the **SysMain** service will wait for a notification from the kernel, ```\KernelObjects\PrefetchTracesReady```, to inform it that it can now request the data.
 
 
-​To observe this, I attached **WinDbg** to the relevant ```svchost``` instance. The stack trace reveals a call to ```ntdll!NtWaitForMultipleObjects``` (https://ntdoc.m417z.com/ntwaitformultipleobjects), indicating the thread is suspended until specific objects enter a signaled state:
+To observe this, I attached **WinDbg** to the relevant ```svchost``` instance. The stack trace reveals a call to ```ntdll!NtWaitForMultipleObjects``` (https://ntdoc.m417z.com/ntwaitformultipleobjects), indicating the thread is suspended until specific objects enter a signaled state:
 
 ```
 0:001> k
@@ -66,7 +66,7 @@ Windows Internals explains that the ```svchost.exe``` instance responsible for t
 08 000000e1`bcf7fc90 00000000`00000000     ntdll!RtlUserThreadStart+0x2c
 ```
 
-​By inspecting the thread's registers and resolving the handles in the wait array, I confirmed the presence of the kernel event ```\KernelObjects\PrefetchTracesReady```:
+By inspecting the thread's registers and resolving the handles in the wait array, I confirmed the presence of the kernel event ```\KernelObjects\PrefetchTracesReady```:
 
 ```
 0:001> r
@@ -135,7 +135,7 @@ kd> db 000000bad817d118 L20
 000000ba`d817d118  01 00 00 00 43 68 75 6b-01 00 00 00 00 00 00 00  ....Chuk........
 ```
 
-By dumping the memory buffer (the pointer found within the structure at offset +0x10), the raw "blueprint" of the Prefetch file was revealed. This data confirm the Windows Internals following statement:
+By dumping the memory buffer (the pointer found within the structure at offset +0x10), the raw "blueprint" of the Prefetch file was revealed. This data confirms the following statement from Windows Internals:
 
 :::note
 *"The trace assembled in the kernel notes faults taken on the NTFS master file table (MFT) metadata file (if the application accesses files or directories on NTFS volumes), referenced files, and referenced directories."*
@@ -178,13 +178,13 @@ Once SysMain has collected the kernel data, the service processes the trace data
 
 In order to track the writing of a Prefetch, I used ProcMon and launched Zoom:
 
-![](./procmon_zoom.jpg)
+![Process Monitor capture: Zoom.exe fails to open C:\Windows\Prefetch\ZOOM.EXE-93175266.pf (NAME NOT FOUND), then svchost.exe creates the file, writes 41,357 bytes to it and closes it](./procmon_zoom.jpg)
 <p style="text-align:center;">Procmon</p>
 
 # Conclusion 
 
 In summary, this research has shown that the Windows Prefetcher originated from a 2003 patent aimed at solving the "seek penalty" of hard drives. Over two decades, this mechanism has evolved through versions of Windows, transforming from a simple boot optimizer into the modern SysMain service.
 
-By following the informations left in **Windows Internals**, we were able to observe the step-by-step creation of a Prefetch file: from the kernel's 10-second monitoring window and the signaling of the ```PrefetchTracesReady``` event, to the final data exchange via the ```NtQuerySystemInformation```.
+By following the information left in **Windows Internals**, we were able to observe the step-by-step creation of a Prefetch file: from the kernel's 10-second monitoring window and the signaling of the ```PrefetchTracesReady``` event, to the final data exchange via the ```NtQuerySystemInformation```.
 
 Ultimately, the **.pf** files on our disks are the persistent results of this complex dance between the Memory Manager and user-mode services, ensuring that the most critical data is always ready in RAM before we even ask for it.

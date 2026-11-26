@@ -10,7 +10,7 @@ Senior DFIR Consultant with 5+ years of experience responding to real-world intr
 
 - Threat Hunting & proactive threat assessments
 - Incident Response — host, network, cloud (AWS, Azure, GCP), storage
-- Digital forensics & deep artifact analysis (→ see my research)
+- Digital forensics & deep artifact analysis (→ [see my research](/))
 - Remediation planning & executive reporting
 - EDR/SIEM architecture & integration
 
@@ -21,4 +21,4 @@ Senior DFIR Consultant with 5+ years of experience responding to real-world intr
 - IR on-demand
 - Help to create IR Services at orgs
 
-Feel free to contact me on LinkedIn.
+Feel free to contact me on [LinkedIn](https://www.linkedin.com/in/julienhoury/).
