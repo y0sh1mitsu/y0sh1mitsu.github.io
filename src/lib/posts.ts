@@ -15,9 +15,12 @@ export async function getPosts(): Promise<Post[]> {
 export const postUrl = (post: Post) => `/posts/${post.id}/`;
 export const tagUrl = (tag: string) =>
 	`/archive/tag/${encodeURIComponent(tag.trim())}/`;
+/** URL segment of a category: spaces become hyphens ("My topic" -> "My-topic"). */
+export const categorySlug = (category: string) =>
+	category.trim().replace(/\s+/g, "-");
 export const categoryUrl = (category: string) =>
 	category.trim()
-		? `/archive/category/${encodeURIComponent(category.trim())}/`
+		? `/archive/category/${encodeURIComponent(categorySlug(category))}/`
 		: "/archive/category/uncategorized/";
 
 export function readingTime(post: Post): number {

@@ -1,13 +1,13 @@
 ---
 import Archive from "../../../components/Archive.astro";
 import Base from "../../../layouts/Base.astro";
-import { getTaxonomy } from "../../../lib/posts";
+import { categorySlug, getTaxonomy } from "../../../lib/posts";
 
 export async function getStaticPaths() {
 	const { categories } = await getTaxonomy();
 	return [
 		...categories.map((c) => ({
-			params: { category: c.name },
+			params: { category: categorySlug(c.name) },
 			props: { category: c.name },
 		})),
 		// Kept for posts without a category (and because the URL always existed).
