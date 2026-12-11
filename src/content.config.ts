@@ -20,6 +20,10 @@ const posts = defineCollection({
 
 const spec = defineCollection({
 	loader: glob({ pattern: "*.md", base: "./src/content/spec" }),
+	schema: z.object({
+		// Shown in search results and link previews.
+		description: z.string().optional(),
+	}),
 });
 
 export const collections = { posts, spec };

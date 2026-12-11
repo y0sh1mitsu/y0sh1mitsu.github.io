@@ -1,15 +1,39 @@
 ---
 import { getEntry, render } from "astro:content";
 import Socials from "../components/Socials.astro";
-import { site } from "../config";
+import { site, socials } from "../config";
 import Base from "../layouts/Base.astro";
 
 const about = await getEntry("spec", "about");
 if (!about) throw new Error("src/content/spec/about.md is missing");
 const { Content } = await render(about);
+
+const description =
+	about.data.description ?? `About ${site.author}, ${site.role}.`;
+
+// Tells search engines this page is the profile of a person, so a search on
+// the name can surface it with the right role and links.
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "ProfilePage",
+	mainEntity: {
+		"@type": "Person",
+		name: site.author,
+		jobTitle: site.role,
+		description,
+		url: new URL("/about/", Astro.site).href,
+		sameAs: socials.map((s) => s.href).filter((href) => href.startsWith("http")),
+	},
+};
 ---
 
-<Base title="About" description={`About ${site.author}, ${site.role}.`}>
+<Base title={`About ${site.author}`} description={description}>
+	<script
+		is:inline
+		slot="head"
+		type="application/ld+json"
+		set:html={JSON.stringify(jsonLd)}
+	/>
 	<div class="wrap narrow">
 		<header class="page-head">
 			<p class="eyebrow">{site.role}</p>
