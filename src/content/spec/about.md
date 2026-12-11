@@ -31,7 +31,7 @@ I have handled intrusions for more than five years, across two roles.
 
 Before I rely on a forensic artifact in a report, I want to understand how it is created. I publish that research here, and my scripts and tools are on [GitHub](https://github.com/y0sh1mitsu).
 
-- [How are Prefetch created?](/posts/how-are-prefetch-created/) (2025): I traced the Windows Prefetch creation path with WinDbg kernel debugging (SysMain, the PrefetchTracesReady kernel event, NtQuerySystemInformation) and cross-checked it against Windows Internals and the original Microsoft patent.
+- [How are Prefetch files created?](/posts/how-are-prefetch-created/) (2025): I traced the Windows Prefetch creation path with WinDbg kernel debugging (SysMain, the PrefetchTracesReady kernel event, NtQuerySystemInformation) and cross-checked it against Windows Internals and the original Microsoft patent.
 - [From Alert to Insight: The Art of Incident Classification](/posts/qualify-an-incident/) (2025): a practical guide to classifying and scoping an incident (context, affected assets, logging, identity, backups, exposure).
 - [Respond to a TA2541 intrusion](/posts/ta2541/) (2023): I emulated the TA2541 infection chain (VBS, PowerShell, AsyncRAT injected into RegSvcs.exe) and investigated it with Velociraptor (hunts, YARA, Hollows Hunter), ending with an MFT/USN timeline.
 

@@ -1,5 +1,5 @@
 ---
-title: How are Prefetch created?
+title: How are Prefetch files created?
 published: 2025-12-17
 description: 'A little research about the Windows Prefetcher mechanism'
 image: './Toji_Fushiguro_EP25.webp'
