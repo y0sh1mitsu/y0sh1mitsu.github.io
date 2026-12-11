@@ -1,6 +1,7 @@
 ---
 import {
 	categoryUrl,
+	entryNo,
 	getPosts,
 	getTaxonomy,
 	isoDate,
@@ -19,19 +20,20 @@ const { category, tag } = Astro.props;
 
 const all = await getPosts();
 const { categories, tags } = await getTaxonomy();
+const numbered = all.map((post, i) => ({ post, no: all.length - i }));
 
-const posts = all.filter((p) => {
-	if (category !== undefined && p.data.category.trim() !== category)
+const entries = numbered.filter(({ post }) => {
+	if (category !== undefined && post.data.category.trim() !== category)
 		return false;
-	if (tag !== undefined && !p.data.tags.some((t) => t.trim() === tag))
+	if (tag !== undefined && !post.data.tags.some((t) => t.trim() === tag))
 		return false;
 	return true;
 });
 
-const years = new Map<number, typeof posts>();
-for (const post of posts) {
-	const y = post.data.published.getUTCFullYear();
-	years.set(y, [...(years.get(y) ?? []), post]);
+const years = new Map<number, typeof entries>();
+for (const entry of entries) {
+	const y = entry.post.data.published.getUTCFullYear();
+	years.set(y, [...(years.get(y) ?? []), entry]);
 }
 const filtered = category !== undefined || tag !== undefined;
 ---
@@ -39,10 +41,10 @@ const filtered = category !== undefined || tag !== undefined;
 <nav class="filters" aria-label="Filter posts">
 	<div class="row">
 		<span class="label">Category</span>
-		<ul class="tags">
+		<ul>
 			<li>
 				<a
-					class="tag plain"
+					class="bracket"
 					href="/archive/"
 					aria-current={filtered ? undefined : "page"}
 				>
@@ -53,7 +55,7 @@ const filtered = category !== undefined || tag !== undefined;
 				categories.map((c) => (
 					<li>
 						<a
-							class="tag plain"
+							class="bracket"
 							href={categoryUrl(c.name)}
 							aria-current={category === c.name ? "page" : undefined}
 						>
@@ -68,11 +70,11 @@ const filtered = category !== undefined || tag !== undefined;
 		tags.length > 0 && (
 			<div class="row">
 				<span class="label">Tag</span>
-				<ul class="tags">
+				<ul>
 					{tags.map((t) => (
 						<li>
 							<a
-								class="tag"
+								class="bracket"
 								href={tagUrl(t.name)}
 								aria-current={tag === t.name ? "page" : undefined}
 							>
@@ -86,30 +88,34 @@ const filtered = category !== undefined || tag !== undefined;
 	}
 </nav>
 
-{posts.length === 0 && <p class="empty">No posts here yet.</p>}
-
-{
-	[...years.entries()].map(([year, items]) => (
-		<section class="year">
-			<h2>
-				{year}
-				<span>
-					{items.length} {items.length === 1 ? "post" : "posts"}
-				</span>
-			</h2>
-			<ul class="archive-list">
-				{items.map((post) => (
-					<li>
-						<time datetime={isoDate(post.data.published)}>
-							{isoDate(post.data.published).slice(5)}
-						</time>
-						<a class="title" href={postUrl(post)}>
-							{post.data.title}
-						</a>
-						<Tags tags={post.data.tags} />
-					</li>
-				))}
-			</ul>
-		</section>
-	))
-}
+<div class="sheet">
+	{entries.length === 0 && <p class="empty">No entries here yet.</p>}
+	{
+		[...years.entries()].map(([year, items]) => (
+			<section class="year" aria-labelledby={`y${year}`}>
+				<h2 id={`y${year}`}>
+					{year}
+					<span>
+						{items.length} {items.length === 1 ? "entry" : "entries"}
+					</span>
+				</h2>
+				<ul class="archive-list">
+					{items.map(({ post, no }) => (
+						<li>
+							<span class="when">
+								<time datetime={isoDate(post.data.published)}>
+									{isoDate(post.data.published).slice(5)}
+								</time>
+								<span class="entry-no">No.&nbsp;{entryNo(no)}</span>
+							</span>
+							<a class="title" href={postUrl(post)}>
+								{post.data.title}
+							</a>
+							<Tags tags={post.data.tags} />
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</div>

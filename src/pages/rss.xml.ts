@@ -16,6 +16,7 @@ export async function GET(context: APIContext) {
 			// they work inside feed readers.
 			const { Content } = await render(post);
 			const html = (await container.renderToString(Content))
+				.replace(/ data-offset="[^"]*"/g, "") // page-only decoration
 				.replace(/(src|href)="\/(?!\/)/g, `$1="${base}`)
 				.replace(/href="#/g, `href="${new URL(postUrl(post), base).href}#`);
 			return {

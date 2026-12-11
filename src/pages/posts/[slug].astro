@@ -1,35 +1,72 @@
 ---
+import { readFileSync } from "node:fs";
 import { Image, getImage } from "astro:assets";
 import { render } from "astro:content";
-import PostMeta from "../../components/PostMeta.astro";
 import Tags from "../../components/Tags.astro";
 import { site } from "../../config";
 import Base from "../../layouts/Base.astro";
-import { type Post, getPosts, isoDate, postUrl } from "../../lib/posts";
+import { build } from "../../lib/build.mjs";
+import {
+	type Post,
+	categoryUrl,
+	entryNo,
+	formatDate,
+	getPosts,
+	isoDate,
+	postUrl,
+	readingTime,
+} from "../../lib/posts";
+import { headingOffsets, hex, sha256 } from "../../lib/source.mjs";
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
 	return posts.map((post, i) => ({
 		params: { slug: post.id },
-		props: { post, newer: posts[i - 1], older: posts[i + 1] },
+		props: {
+			post,
+			no: posts.length - i,
+			newer: posts[i - 1],
+			older: posts[i + 1],
+		},
 	}));
 }
 
 interface Props {
 	post: Post;
+	/** Position of the post in publication order (1 = first post). */
+	no: number;
 	newer?: Post;
 	older?: Post;
 }
 
-const { post, newer, older } = Astro.props;
-const { title, description, image, tags, published, updated, lang } = post.data;
+const { post, no, newer, older } = Astro.props;
+const { title, description, image, tags, category, published, updated, lang } =
+	post.data;
 const { Content, headings } = await render(post);
+
+// The Markdown file this page is built from: its hash is shown on the page,
+// and each section is labelled with its byte offset in the file.
+const source = post.filePath ? readFileSync(post.filePath) : undefined;
+const digest = source ? sha256(source) : undefined;
+const offsets = source ? headingOffsets(source) : [];
+const hasOffsets = offsets.length === headings.length;
 
 // Table of contents: top three heading levels present in the post.
 const minDepth = Math.min(...headings.map((h) => h.depth));
 const toc = headings
-	.filter((h) => h.depth < minDepth + 3)
-	.map((h) => ({ ...h, level: h.depth - minDepth }));
+	.map((h, i) => ({
+		...h,
+		level: h.depth - minDepth,
+		offset: hasOffsets ? hex(offsets[i]) : undefined,
+	}))
+	.filter((h) => h.level < 3);
+
+const repoUrl = `https://github.com/${site.repo}`;
+const sourcePath = post.filePath ? encodeURI(post.filePath) : undefined;
+const rawUrl =
+	build.commit && sourcePath
+		? `https://raw.githubusercontent.com/${site.repo}/${build.commit}/${sourcePath}`
+		: undefined;
 
 const og = image
 	? await getImage({ src: image, width: 1200, height: 630, format: "jpg" })
@@ -64,90 +101,195 @@ const jsonLd = {
 	/>
 
 	<article class="wrap">
-		<div class="post-top">
+		<div class="sheet reading">
 			<header class="post-head">
-				<a class="back" href="/">&larr; All posts</a>
-				<PostMeta post={post} />
+				<p class="post-no">
+					Entry no. <b>{entryNo(no)}</b>
+				</p>
 				<h1>{title}</h1>
 				{description && <p class="lede">{description}</p>}
-				<Tags tags={tags} />
 			</header>
 
-			{
-				image && (
-					<figure class="cover">
-						<Image
-							src={image}
-							alt=""
-							widths={[480, 800, 1200, 1600]}
-							sizes="(max-width: 70rem) 100vw, 66rem"
-							loading="eager"
-							fetchpriority="high"
-						/>
-					</figure>
-				)
-			}
-		</div>
+			<dl class="evidence">
+				<div>
+					<dt>Published</dt>
+					<dd>
+						<time datetime={isoDate(published)} title={formatDate(published)}>
+							{isoDate(published)}
+						</time>
+					</dd>
+				</div>
+				{
+					updated && (
+						<div>
+							<dt>Updated</dt>
+							<dd>
+								<time datetime={isoDate(updated)} title={formatDate(updated)}>
+									{isoDate(updated)}
+								</time>
+							</dd>
+						</div>
+					)
+				}
+				{
+					category && (
+						<div>
+							<dt>Category</dt>
+							<dd>
+								<a href={categoryUrl(category)}>{category}</a>
+							</dd>
+						</div>
+					)
+				}
+				<div>
+					<dt>Reading time</dt>
+					<dd>{readingTime(post)} min</dd>
+				</div>
+				{
+					tags.length > 0 && (
+						<div>
+							<dt>Tags</dt>
+							<dd>
+								<Tags tags={tags} />
+							</dd>
+						</div>
+					)
+				}
+				{
+					digest && (
+						<div class="wide">
+							<dt>Source SHA-256</dt>
+							<dd>
+								<a href="#custody" title="How to verify this hash">
+									{digest.slice(0, 16)}&hellip;
+								</a>
+							</dd>
+						</div>
+					)
+				}
+			</dl>
 
-		<div class="post-layout">
-			<div>
+			<div class="post-layout">
+				<div class="post-main">
+					{
+						image && (
+							<figure class="cover">
+								<Image
+									src={image}
+									alt=""
+									widths={[480, 800, 1200, 1600]}
+									sizes="(max-width: 48rem) 100vw, 44rem"
+									loading="eager"
+									fetchpriority="high"
+								/>
+							</figure>
+						)
+					}
+
+					{
+						toc.length > 1 && (
+							<details class="toc-inline">
+								<summary>Contents</summary>
+								<nav class="toc" aria-label="Table of contents">
+									<ol>
+										{toc.map((h) => (
+											<li class={`d${h.level}`}>
+												<a href={`#${h.slug}`}>{h.text}</a>
+											</li>
+										))}
+									</ol>
+								</nav>
+							</details>
+						)
+					}
+
+					<div class="prose" id="post-content">
+						<Content />
+					</div>
+
+					{
+						digest && sourcePath && (
+							<section class="custody" id="custody" aria-labelledby="custody-title">
+								<h2 id="custody-title">Chain of custody</h2>
+								<p>
+									This page is built from one Markdown file. You can check that
+									what you just read matches the published source.
+								</p>
+								<dl>
+									<div>
+										<dt>Source</dt>
+										<dd>
+											<a href={`${repoUrl}/blob/${build.commit || "main"}/${sourcePath}`}>
+												{post.filePath}
+											</a>
+										</dd>
+									</div>
+									<div>
+										<dt>SHA-256</dt>
+										<dd>{digest}</dd>
+									</div>
+									{
+										build.commit && (
+											<div>
+												<dt>Commit</dt>
+												<dd>
+													<a href={`${repoUrl}/commit/${build.commit}`}>
+														{build.commit}
+													</a>
+												</dd>
+											</div>
+										)
+									}
+								</dl>
+								{
+									rawUrl && (
+										<pre class="verify"><code>curl -s {rawUrl} | sha256sum</code></pre>
+									)
+								}
+							</section>
+						)
+					}
+
+					<nav class="post-nav" aria-label="More posts">
+						{
+							older && (
+								<a class="prev" href={postUrl(older)}>
+									<span class="dir">&larr; Earlier entry</span>
+									{older.data.title}
+								</a>
+							)
+						}
+						{
+							newer && (
+								<a class="next" href={postUrl(newer)}>
+									<span class="dir">Later entry &rarr;</span>
+									{newer.data.title}
+								</a>
+							)
+						}
+					</nav>
+				</div>
+
 				{
 					toc.length > 1 && (
-						<details class="toc-inline">
-							<summary>On this page</summary>
+						<aside class="toc-side">
+							<p class="toc-title">Contents</p>
 							<nav class="toc" aria-label="Table of contents">
 								<ol>
 									{toc.map((h) => (
 										<li class={`d${h.level}`}>
-											<a href={`#${h.slug}`}>{h.text}</a>
+											<a href={`#${h.slug}`}>
+												{h.offset && <span class="off">{h.offset}</span>}
+												<span>{h.text}</span>
+											</a>
 										</li>
 									))}
 								</ol>
 							</nav>
-						</details>
+						</aside>
 					)
 				}
-
-				<div class="prose" id="post-content">
-					<Content />
-				</div>
-
-				<nav class="post-nav" aria-label="More posts">
-					{
-						older && (
-							<a class="prev" href={postUrl(older)}>
-								<span class="dir">&larr; Older</span>
-								{older.data.title}
-							</a>
-						)
-					}
-					{
-						newer && (
-							<a class="next" href={postUrl(newer)}>
-								<span class="dir">Newer &rarr;</span>
-								{newer.data.title}
-							</a>
-						)
-					}
-				</nav>
 			</div>
-
-			{
-				toc.length > 1 && (
-					<aside class="toc-side">
-						<p class="toc-title">On this page</p>
-						<nav class="toc" aria-label="Table of contents">
-							<ol>
-								{toc.map((h) => (
-									<li class={`d${h.level}`}>
-										<a href={`#${h.slug}`}>{h.text}</a>
-									</li>
-								))}
-							</ol>
-						</nav>
-					</aside>
-				)
-			}
 		</div>
 	</article>
 
@@ -165,18 +307,24 @@ const jsonLd = {
 		for (const h of content.querySelectorAll<HTMLElement>(
 			"h2[id], h3[id], h4[id]",
 		)) {
+			// The link shows where the section starts in the source file.
 			const a = document.createElement("a");
 			a.className = "anchor";
 			a.href = `#${h.id}`;
-			a.textContent = "#";
+			a.textContent = h.dataset.offset ?? "#";
 			a.setAttribute("aria-label", `Link to section: ${h.textContent}`);
+			h.classList.add("linked");
 			h.append(a);
 		}
 
 		// Copy buttons on code blocks
-		for (const pre of content.querySelectorAll("pre")) {
+		for (const pre of document.querySelectorAll<HTMLElement>(
+			"#post-content pre, pre.verify",
+		)) {
 			const box = document.createElement("div");
 			box.className = "code-block";
+			const language = pre.dataset.language;
+			if (language && language !== "plaintext") box.dataset.language = language;
 			pre.replaceWith(box);
 			box.append(pre);
 			if (!navigator.clipboard) continue;
@@ -223,7 +371,7 @@ const jsonLd = {
 		const update = () => {
 			let current = targets[0];
 			for (const el of targets) {
-				if (el.getBoundingClientRect().top <= 120) current = el;
+				if (el.getBoundingClientRect().top <= 96) current = el;
 			}
 			for (const [id, a] of links) {
 				a.classList.toggle("active", id === current?.id);

@@ -1,0 +1,59 @@
+---
+import { Image } from "astro:assets";
+import {
+	type Post,
+	categoryUrl,
+	entryNo,
+	isoDate,
+	postUrl,
+	readingTime,
+} from "../lib/posts";
+import Tags from "./Tags.astro";
+
+interface Props {
+	post: Post;
+	/** Position of the post in publication order (1 = first post). */
+	no: number;
+	eager?: boolean;
+}
+const { post, no, eager = false } = Astro.props;
+const { title, description, image, tags, category, published } = post.data;
+---
+
+<li class="entry">
+	<p class="entry-when">
+		<time datetime={isoDate(published)}>{isoDate(published)}</time>
+		<span class="entry-no">No.&nbsp;{entryNo(no)}</span>
+	</p>
+	<div class="entry-body">
+		<p class="kicker">
+			{
+				category && (
+					<a class="bracket" href={categoryUrl(category)}>
+						{category}
+					</a>
+				)
+			}
+			<span>{readingTime(post)} min read</span>
+		</p>
+		<h2><a href={postUrl(post)}>{title}</a></h2>
+		{description && <p class="desc">{description}</p>}
+		<Tags tags={tags} />
+	</div>
+	{
+		image && (
+			<a class="entry-thumb" href={postUrl(post)} tabindex="-1" aria-hidden="true">
+				<Image
+					src={image}
+					alt=""
+					width={640}
+					height={420}
+					fit="cover"
+					widths={[320, 480, 640, 960]}
+					sizes="(max-width: 44rem) 100vw, 15rem"
+					loading={eager ? "eager" : "lazy"}
+				/>
+			</a>
+		)
+	}
+</li>

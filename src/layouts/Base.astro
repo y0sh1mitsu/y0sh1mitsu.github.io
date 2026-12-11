@@ -1,16 +1,14 @@
 ---
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/400-italic.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/source-serif-4/wght.css";
+import "@fontsource-variable/source-serif-4/wght-italic.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "../styles/global.css";
-import Icon from "../components/Icon.astro";
 import Socials from "../components/Socials.astro";
 import { nav, site } from "../config";
+import { build } from "../lib/build.mjs";
 
 interface Props {
 	title?: string;
@@ -39,6 +37,8 @@ const isCurrent = (href: string) =>
 	href === "/"
 		? path === "/" || path.startsWith("/posts/")
 		: path.startsWith(href);
+
+const builtAt = build.time.toISOString();
 ---
 
 <!doctype html>
@@ -59,7 +59,7 @@ const isCurrent = (href: string) =>
 		<meta property="og:type" content={article ? "article" : "website"} />
 		{ogImage && <meta property="og:image" content={ogImage} />}
 
-		<meta name="theme-color" content="#f8f7f3" />
+		<meta name="theme-color" content="#eceef2" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="icon" href="/favicon/favicon-light-32.png" sizes="32x32" />
 		<link rel="apple-touch-icon" href="/favicon/favicon-light-180.png" />
@@ -87,18 +87,18 @@ const isCurrent = (href: string) =>
 						matchMedia("(prefers-color-scheme: dark)").matches);
 				document
 					.querySelector('meta[name="theme-color"]')
-					.setAttribute("content", dark ? "#0f1216" : "#f8f7f3");
+					.setAttribute("content", dark ? "#090e1d" : "#eceef2");
 			})();
 		</script>
 		<slot name="head" />
 	</head>
-	<body>
+	<body id="top">
 		<a class="skip-link" href="#main">Skip to content</a>
 
-		<header class="site-header">
+		<header class="masthead">
 			<div class="wrap">
 				<a class="brand" href="/" aria-label={`${site.brand} - home`}>
-					{site.brand}
+					<span class="mark" aria-hidden="true"></span>{site.brand}
 				</a>
 				<nav class="site-nav" aria-label="Main">
 					{
@@ -111,17 +111,17 @@ const isCurrent = (href: string) =>
 							</a>
 						))
 					}
-					<button
-						class="icon-btn theme-toggle"
-						type="button"
-						id="theme-toggle"
-						aria-label="Switch between light and dark theme"
-						title="Switch theme"
-					>
-						<Icon name="moon" class="icon-moon" />
-						<Icon name="sun" class="icon-sun" />
-					</button>
 				</nav>
+				<button
+					class="theme-toggle"
+					type="button"
+					id="theme-toggle"
+					aria-label="Switch between light and dark theme"
+					title="Switch theme"
+				>
+					<span class="opt opt-light">Light</span>
+					<span class="opt opt-dark">Dark</span>
+				</button>
 			</div>
 		</header>
 
@@ -129,13 +129,47 @@ const isCurrent = (href: string) =>
 			<slot />
 		</main>
 
-		<footer class="site-footer">
+		<footer class="colophon">
 			<div class="wrap">
-				<p>
-					&copy; {new Date().getFullYear()}
-					{site.author} &middot; <a href="#main">Back to top</a>
-				</p>
-				<Socials />
+				<div>
+					<p class="colophon-brand">
+						<span class="mark" aria-hidden="true"></span>{site.brand}
+					</p>
+					<p>&copy; {build.time.getUTCFullYear()} {site.author}</p>
+				</div>
+				<dl>
+					<div>
+						<dt>Built</dt>
+						<dd>
+							<time datetime={builtAt}>
+								{builtAt.slice(0, 10)}
+								{builtAt.slice(11, 16)} UTC
+							</time>
+						</dd>
+					</div>
+					{
+						build.commit && (
+							<div>
+								<dt>Commit</dt>
+								<dd>
+									<a
+										href={`https://github.com/${site.repo}/commit/${build.commit}`}
+									>
+										{build.commit.slice(0, 7)}
+									</a>
+								</dd>
+							</div>
+						)
+					}
+					<div>
+						<dt>Set in</dt>
+						<dd>Archivo, Source Serif 4, IBM Plex Mono</dd>
+					</div>
+				</dl>
+				<div class="colophon-links">
+					<Socials />
+					<a class="to-top" href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+				</div>
 			</div>
 		</footer>
 
@@ -149,7 +183,7 @@ const isCurrent = (href: string) =>
 			const syncMeta = () =>
 				document
 					.querySelector('meta[name="theme-color"]')
-					?.setAttribute("content", isDark() ? "#0f1216" : "#f8f7f3");
+					?.setAttribute("content", isDark() ? "#090e1d" : "#eceef2");
 
 			document.getElementById("theme-toggle")?.addEventListener("click", () => {
 				const next = isDark() ? "light" : "dark";

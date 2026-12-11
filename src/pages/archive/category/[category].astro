@@ -20,9 +20,9 @@ const label = category || "Uncategorized";
 ---
 
 <Base title={label} description={`Posts in the ${label} category.`}>
-	<div class="wrap narrow">
+	<div class="wrap">
 		<header class="page-head">
-			<p class="eyebrow">Category</p>
+			<p class="kicker"><span class="mark" aria-hidden="true"></span>Category</p>
 			<h1>{label}</h1>
 		</header>
 		<Archive category={category} />

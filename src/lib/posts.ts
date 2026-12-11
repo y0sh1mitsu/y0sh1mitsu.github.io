@@ -12,6 +12,9 @@ export async function getPosts(): Promise<Post[]> {
 	);
 }
 
+/** "003": posts are numbered in the order they were published. */
+export const entryNo = (n: number) => String(n).padStart(3, "0");
+
 export const postUrl = (post: Post) => `/posts/${post.id}/`;
 export const tagUrl = (tag: string) =>
 	`/archive/tag/${encodeURIComponent(tag.trim())}/`;

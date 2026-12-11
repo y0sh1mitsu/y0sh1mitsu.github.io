@@ -7,6 +7,8 @@ export const site = {
 	lang: "en",
 	author: "Julien Houry",
 	role: "Senior DFIR Consultant",
+	/** GitHub repository of this site, used for the source and commit links. */
+	repo: "y0sh1mitsu/y0sh1mitsu.github.io",
 	intro:
 		"I respond to intrusions for a living. This is where I write up what I learn along the way: incident response, forensic artifacts and Windows internals.",
 };
@@ -18,11 +20,10 @@ export const nav = [
 ];
 
 export const socials = [
-	{ name: "GitHub", icon: "github", href: "https://github.com/y0sh1mitsu" },
+	{ name: "GitHub", href: "https://github.com/y0sh1mitsu" },
 	{
 		name: "LinkedIn",
-		icon: "linkedin",
 		href: "https://www.linkedin.com/in/julienhoury/",
 	},
-	{ name: "RSS", icon: "rss", href: "/rss.xml" },
-] as const;
+	{ name: "RSS", href: "/rss.xml" },
+];

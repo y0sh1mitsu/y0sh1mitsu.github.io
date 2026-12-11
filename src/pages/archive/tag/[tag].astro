@@ -12,9 +12,9 @@ const { tag } = Astro.props;
 ---
 
 <Base title={`#${tag}`} description={`Posts tagged ${tag}.`}>
-	<div class="wrap narrow">
+	<div class="wrap">
 		<header class="page-head">
-			<p class="eyebrow">Tag</p>
+			<p class="kicker"><span class="mark" aria-hidden="true"></span>Tag</p>
 			<h1>#{tag}</h1>
 		</header>
 		<Archive tag={tag} />

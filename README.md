@@ -38,6 +38,20 @@ Site name, intro text, navigation and social links live in `src/config.ts`;
 colors and typography in `src/styles/global.css`; the About page in
 `src/content/spec/about.md`.
 
+## How the theme works
+
+The site is laid out like a forensic timeline: a left gutter with dates, entry
+numbers and offsets, and the content on the right. Everything shown is computed
+at build time, there is nothing to maintain by hand.
+
+- **Entry numbers** follow the publication order (`No. 001` is the oldest post).
+- **Section offsets** (`0x04A1` next to a heading) are the byte offset of that
+  heading in the post's `index.md`, added by `src/plugins/rehype-heading-offsets.mjs`.
+- **Chain of custody**, at the end of each post, gives the SHA-256 of the post's
+  `index.md` and the commit the site was built from, with a command to check it
+  (`src/lib/source.mjs`, `src/lib/build.mjs`).
+
 Code blocks are syntax-highlighted when a language is given after the opening fence
 (for example `powershell`, `vb`, `bash`, `json`, `yaml`). Blocks without a language,
-such as debugger output, are shown as plain text.
+such as debugger output, are shown as plain text. The colors are the
+`--astro-code-*` variables in `src/styles/global.css`.

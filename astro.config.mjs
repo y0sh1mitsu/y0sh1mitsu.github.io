@@ -1,6 +1,7 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import remarkDirective from "remark-directive";
+import { rehypeHeadingOffsets } from "./src/plugins/rehype-heading-offsets.mjs";
 import { rehypeShiftHeadings } from "./src/plugins/rehype-shift-headings.mjs";
 import { rehypeTableWrap } from "./src/plugins/rehype-table-wrap.mjs";
 import { remarkAdmonitions } from "./src/plugins/remark-admonitions.mjs";
@@ -13,11 +14,8 @@ export default defineConfig({
 	integrations: [sitemap()],
 	markdown: {
 		remarkPlugins: [remarkDirective, remarkAdmonitions],
-		rehypePlugins: [rehypeShiftHeadings, rehypeTableWrap],
-		shikiConfig: {
-			themes: { light: "github-light", dark: "github-dark-dimmed" },
-			defaultColor: false,
-			wrap: false,
-		},
+		rehypePlugins: [rehypeShiftHeadings, rehypeHeadingOffsets, rehypeTableWrap],
+		// Token colors come from the --astro-code-* variables in global.css.
+		shikiConfig: { theme: "css-variables", wrap: false },
 	},
 });

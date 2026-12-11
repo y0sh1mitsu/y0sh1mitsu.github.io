@@ -1,30 +1,97 @@
 ---
-import PostCard from "../components/PostCard.astro";
+import Entry from "../components/Entry.astro";
 import Socials from "../components/Socials.astro";
 import { site } from "../config";
 import Base from "../layouts/Base.astro";
-import { getPosts } from "../lib/posts";
+import { entryNo, getPosts, isoDate } from "../lib/posts";
 
 const posts = await getPosts();
+const latest = posts[0];
+const first = posts.at(-1);
 ---
 
 <Base>
-	<div class="wrap narrow">
+	<div class="wrap">
 		<section class="hero">
-			<p class="eyebrow">{site.role}</p>
-			<h1>{site.author}</h1>
-			<p class="lede">{site.intro}</p>
-			<Socials labels />
+			<h1 class="hero-name">
+				{site.author.split(" ").map((word) => <span>{word} </span>)}
+			</h1>
+			<div class="hero-text">
+				<p class="kicker">
+					<span class="mark" aria-hidden="true"></span>{site.role}
+				</p>
+				<p class="lede">{site.intro}</p>
+				<Socials />
+			</div>
 		</section>
 
-		<section aria-labelledby="posts-title">
-			<div class="section-title">
-				<span id="posts-title">Latest posts</span>
-				<a href="/archive/">Archive &rarr;</a>
+		<dl class="ledger">
+			<div>
+				<dt>Entries</dt>
+				<dd>{entryNo(posts.length)}</dd>
 			</div>
-			<ul class="post-cards">
-				{posts.map((post, i) => <PostCard post={post} eager={i === 0} />)}
-			</ul>
+			{
+				first && (
+					<div>
+						<dt>First entry</dt>
+						<dd>
+							<time datetime={isoDate(first.data.published)}>
+								{isoDate(first.data.published)}
+							</time>
+						</dd>
+					</div>
+				)
+			}
+			{
+				latest && (
+					<div>
+						<dt>Latest entry</dt>
+						<dd>
+							<time datetime={isoDate(latest.data.published)}>
+								{isoDate(latest.data.published)}
+							</time>
+						</dd>
+					</div>
+				)
+			}
+			<div>
+				<dt>Time zone</dt>
+				<dd>UTC</dd>
+			</div>
+		</dl>
+
+		<section class="sheet" aria-labelledby="posts-title">
+			<h2 class="sr-only" id="posts-title">Posts, newest first</h2>
+			<p class="now" id="now" aria-hidden="true" hidden>
+				<span class="now-label">Now</span>
+				<time></time>
+			</p>
+			<ol class="timeline" reversed>
+				{
+					posts.map((post, i) => (
+						<Entry post={post} no={posts.length - i} eager={i === 0} />
+					))
+				}
+			</ol>
+			<p class="timeline-end">
+				<a href="/archive/">Browse the archive by year, category and tag &rarr;</a>
+			</p>
 		</section>
 	</div>
 </Base>
+
+<script>
+	// The timeline starts at the current time, in UTC like the entries below it.
+	const now = document.getElementById("now");
+	const clock = now?.querySelector("time");
+	if (now && clock) {
+		const tick = () => {
+			const iso = new Date().toISOString();
+			clock.dateTime = iso;
+			clock.textContent = `${iso.slice(0, 10)} ${iso.slice(11, 19)}`;
+		};
+		tick();
+		now.hidden = false;
+		setInterval(tick, 1000);
+	}
+</script>
