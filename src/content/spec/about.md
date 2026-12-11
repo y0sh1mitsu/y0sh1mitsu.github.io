@@ -1,14 +1,13 @@
 ---
-description: "Julien Houry is a DFIR consultant who has worked on about 60 incidents, including ransomware, BEC, data theft and one state-sponsored APT intrusion."
+description: "Julien Houry is a senior DFIR consultant who has worked on about 60 incidents, including ransomware, BEC, data theft and one state-sponsored APT intrusion."
 ---
 
 # About
 
-I'm Julien Houry, a digital forensics and incident response (DFIR) consultant. I lead incident response engagements, from the first triage call to the executive debrief.
+I'm Julien Houry, a senior digital forensics and incident response (DFIR) consultant. I lead incident response engagements, from the first triage call to the executive debrief.
 
 - **About 60 incidents**: ransomware, business email compromise (BEC), data theft and one state-sponsored APT intrusion, for clients in defense, government, European institutions and media.
 - **About 20 engagements handled end to end** as an independent consultant.
-- **Threat hunting operations alongside NATO forces.**
 - **Cloud investigations in AWS, Azure and GCP**, with the GIAC Cloud Forensics Responder (GCFR) certification, earned in 2024.
 - **Published research on how forensic artifacts work**, for example how Windows creates Prefetch files, traced with WinDbg kernel debugging.
 
@@ -25,7 +24,7 @@ I'm Julien Houry, a digital forensics and incident response (DFIR) consultant. I
 I have handled intrusions for more than five years, across two roles.
 
 - **NetDefender Consulting, independent DFIR consultant.** I ran my own practice: about 20 engagements covering BEC, data theft and forensic work for commercial disputes.
-- **Airbus Protect, CSIRT (incident response team).** I worked on about 40 incidents (ransomware, BEC and the state-sponsored APT intrusion) and ran threat hunting operations alongside NATO forces.
+- **Airbus Protect, CSIRT (incident response team).** I worked on about 40 incidents (ransomware, BEC and the state-sponsored APT intrusion).
 
 ## Research
 

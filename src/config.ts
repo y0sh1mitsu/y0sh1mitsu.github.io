@@ -3,10 +3,10 @@ export const site = {
 	title: "y0sh1mitsu's blog",
 	brand: "y0sh1mitsu",
 	description:
-		"Notes on incident response, digital forensics and Windows internals by Julien Houry, DFIR consultant.",
+		"Notes on incident response, digital forensics and Windows internals by Julien Houry, senior DFIR consultant.",
 	lang: "en",
 	author: "Julien Houry",
-	role: "DFIR Consultant",
+	role: "Senior DFIR Consultant",
 	intro:
 		"I respond to intrusions for a living. This is where I write up what I learn along the way: incident response, forensic artifacts and Windows internals.",
 };
